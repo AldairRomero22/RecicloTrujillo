@@ -1,4 +1,4 @@
-const KEY_DB = 'reciclo-db-v1';
+const KEY_DB = 'reciclo-db-v2';
 const KEY_SESSION = 'reciclo-session-v1';
 
 const svg = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -24,7 +24,7 @@ const I = {
 };
 
 const USERS = [
-  { email: 'carmen@reciclo.pe', role: 'ciudadano', name: 'Carmen Rojas', short: 'CR', place: 'Víctor Larco Herrera, Trujillo', label: 'Ciudadano' },
+  { email: 'carmen@reciclo.pe', role: 'ciudadano', name: 'Carmen Rojas', short: 'CR', place: 'Víctor Larco Herrera, Trujillo', label: 'Ciudadano', kind: 'hogar', addr: 'Av. Larco 1240 · Víctor Larco Herrera' },
   { email: 'manuel@reciclo.pe', role: 'reciclador', name: 'Manuel Rodríguez', short: 'MR', place: 'Asoc. Recicla Trujillo · Motofurgón', label: 'Reciclador' },
   { email: 'acopio@reciclo.pe', role: 'acopio', name: 'Marisol Díaz', short: 'MD', place: 'Centro de acopio SEGAT España', label: 'Centro de acopio' },
   { email: 'muni@reciclo.pe', role: 'muni', name: 'Ing. Patricia', short: 'IP', place: 'Programa Recicla Trujillo', label: 'Municipalidad' }
@@ -55,24 +55,31 @@ const STEPS = [
 
 function seed() {
   return {
-    points: 340,
-    kgReg: 12.4,
-    kgConf: 8.6,
-    pickups: 4,
-    lote: [
-      { mat: 'carton', qty: 5, label: 'Cartón · aprox. 5 kg', kg: 5 },
-      { mat: 'pet', qty: 12, label: 'PET · 12 envases', kg: 0.5 }
-    ],
+    accounts: [],
+    profiles: {
+      'carmen@reciclo.pe': {
+        badge: 'Vecina ejemplar',
+        points: 340,
+        kgReg: 12.4,
+        kgConf: 8.6,
+        pickups: 4,
+        lote: [
+          { mat: 'carton', qty: 5, label: 'Cartón · aprox. 5 kg', kg: 5 },
+          { mat: 'pet', qty: 12, label: 'PET · 12 envases', kg: 0.5 }
+        ],
+        history: [
+          { t: 'Vidrio · 3,2 kg confirmados', s: '12 nov · Lucía Quispe', st: 'Confirmado', pts: 18 },
+          { t: 'Cartón · 6 kg confirmados', s: '5 nov · Manuel Rodríguez', st: 'Confirmado', pts: 24 }
+        ],
+        months: [['Jun', 4.1, 0.3], ['Jul', 5.2, 0.2], ['Ago', 6.0, 0.4], ['Set', 7.4, 0.5], ['Oct', 7.9, 0.4], ['Nov', 8.6, 3.8]],
+        redeemed: []
+      }
+    },
     requests: [
-      { id: 'RT-20481', owner: 'carmen', who: 'Carmen R. (hogar)', addr: 'Av. Larco 1240 · Víctor Larco Herrera', items: 'Cartón aprox. 5 kg · 12 envases PET', kg: 5.5, rec: 'manuel', day: 'Hoy', slot: '9:00–11:00', note: 'Limpio y amarrado', status: 2, real: null, near: 'A 250 m' },
+      { id: 'RT-20481', owner: 'carmen@reciclo.pe', who: 'Carmen R. (hogar)', addr: 'Av. Larco 1240 · Víctor Larco Herrera', items: 'Cartón aprox. 5 kg · 12 envases PET', kg: 5.5, rec: 'manuel', day: 'Hoy', slot: '9:00–11:00', note: 'Limpio y amarrado', status: 2, real: null, near: 'A 250 m' },
       { id: 'RT-20475', owner: 'maria', who: 'María Flores · usuario verificado', addr: 'Urb. Los Pinos · Jr. Zepita 412', items: '15 kg cartón prensado · 5 kg botellas PET · amarrado', kg: 20, rec: null, day: 'Hoy', slot: 'Listo para entrega', note: '', status: 0, real: null, near: 'A 250 m' },
       { id: 'RT-20477', owner: 'golf', who: 'Edificio El Golf · usuario verificado', addr: 'Urb. California · Calle Las Begonias', items: 'Latas de aluminio (8 kg) · envases de vidrio', kg: 10, rec: null, day: 'Hoy', slot: '10:30–11:00', note: '', status: 0, real: null, near: 'A 950 m' }
     ],
-    history: [
-      { t: 'Vidrio · 3,2 kg confirmados', s: '12 nov · Lucía Quispe', st: 'Confirmado', pts: 18 },
-      { t: 'Cartón · 6 kg confirmados', s: '5 nov · Manuel Rodríguez', st: 'Confirmado', pts: 24 }
-    ],
-    months: [['Jun', 4.1, 0.3], ['Jul', 5.2, 0.2], ['Ago', 6.0, 0.4], ['Set', 7.4, 0.5], ['Oct', 7.9, 0.4], ['Nov', 8.6, 3.8]],
     rec: { service: true, kg: 11.5, done: 1, total: 3, income: 5.17 },
     arrivals: [
       { id: null, time: '10:40', rec: 'Manuel Rodríguez', mat: 'Cartón y PET', kg: 16, st: 'Limpio', ok: true },
@@ -86,7 +93,6 @@ function seed() {
       { n: 'La Esperanza', c: 610, d: 860, h: 241, r: 6 },
       { n: 'Florencia de Mora', c: 470, d: 540, h: 153, r: 5 }
     ],
-    redeemed: [],
     scanCount: 0
   };
 }
@@ -140,10 +146,11 @@ const ROUTES = {
 function render() {
   const [, page = '', sub = 'resumen'] = location.hash.split('/');
   if (!session) {
+    if (page === 'registro') return renderRegister();
     if (page !== 'login') return go('#/login');
     return renderLogin();
   }
-  if (page === 'login' || !ROUTES[session.role].includes(page)) return go(HOME[session.role]);
+  if (page === 'login' || page === 'registro' || !ROUTES[session.role].includes(page)) return go(HOME[session.role]);
   window.scrollTo(0, 0);
   const view = {
     inicio: vInicio, clasificar: vClasificar, rutas: vRutas, solicitar: vSolicitar, seguimiento: vSeguimiento, impacto: vImpacto,
@@ -176,6 +183,7 @@ function renderLogin(err = '') {
         <label class="field"><span>Contraseña</span><input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" required></label>
         ${err ? `<p class="error">${err}</p>` : ''}
         <button class="btn" type="submit">Ingresar</button>
+        <p class="note">¿No tienes cuenta? <a href="#/registro" class="green strong">Crear cuenta</a></p>
         <div class="demo">
           <p>Cuentas de demostración · contraseña <b>${PASSWORD}</b></p>
           <div class="demo-grid">
@@ -197,9 +205,72 @@ function renderLogin(err = '') {
   });
 }
 
+const DISTRICTS = ['Trujillo (Cercado)', 'Víctor Larco Herrera', 'La Esperanza', 'El Porvenir', 'Florencia de Mora', 'Huanchaco', 'Moche', 'Laredo', 'Alto Trujillo'];
+
+function renderRegister(err = '', v = {}) {
+  const val = k => esc(v[k] || '');
+  $('#app').innerHTML = `
+  <div class="login">
+    <section class="login-hero">
+      <div class="brand"><div class="brand-logo">${I.logo(24)}</div><div><b>ReCiclo Trujillo</b><small>Conectamos residuos con oportunidades de valorización</small></div></div>
+      <div>
+        <h1>Crea tu cuenta y empieza a reciclar con recojo a tu puerta.</h1>
+        <p>Registra tus residuos, coordina el recojo con un reciclador formalizado y sigue lo que pasa con tu material.</p>
+      </div>
+      <div class="hero-stats">
+        <div><b>+50</b><span>EcoPuntos de bienvenida</span></div>
+        <div><b>3 pasos</b><span>registrar, solicitar, confirmar</span></div>
+      </div>
+    </section>
+    <section class="login-form">
+      <form class="login-card" id="regForm" novalidate>
+        <h2>Crear cuenta</h2>
+        <p>Cuenta para hogares y comercios de Trujillo.</p>
+        <label class="field"><span>Nombre y apellido</span><input id="rName" value="${val('name')}" placeholder="Ej.: Ana Torres" autocomplete="name"></label>
+        <label class="field"><span>Correo</span><input id="rEmail" type="email" value="${val('email')}" placeholder="tucorreo@gmail.com" autocomplete="email"></label>
+        <div class="two">
+          <label class="field"><span>Tipo</span><select id="rKind"><option value="hogar" ${v.kind === 'comercio' ? '' : 'selected'}>Hogar</option><option value="comercio" ${v.kind === 'comercio' ? 'selected' : ''}>Comercio</option></select></label>
+          <label class="field"><span>Distrito</span><select id="rDist">${DISTRICTS.map(d => `<option ${v.dist === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+        </div>
+        <label class="field"><span>Dirección de recojo</span><input id="rAddr" value="${val('addr')}" placeholder="Ej.: Calle Los Pinos 245"></label>
+        <div class="two">
+          <label class="field"><span>Contraseña</span><input id="rPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></label>
+          <label class="field"><span>Confirmar</span><input id="rPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password"></label>
+        </div>
+        <label class="row small" style="margin:4px 0 14px;align-items:flex-start"><input id="rOk" type="checkbox" style="margin-top:3px"><span>Acepto el uso de mis datos solo para coordinar recojos, según la Ley N.º 29733 de protección de datos personales.</span></label>
+        ${err ? `<p class="error">${err}</p>` : ''}
+        <button class="btn" type="submit">Crear cuenta</button>
+        <p class="note">¿Ya tienes cuenta? <a href="#/login" class="green strong">Iniciar sesión</a></p>
+        <p class="note">Recicladores, centros de acopio y la municipalidad se registran con validación de SEGAT; para la demo usa sus cuentas de prueba.</p>
+      </form>
+    </section>
+  </div>`;
+  $('#regForm').onsubmit = e => {
+    e.preventDefault();
+    const f = { name: $('#rName').value.trim(), email: $('#rEmail').value.trim().toLowerCase(), kind: $('#rKind').value, dist: $('#rDist').value, addr: $('#rAddr').value.trim() };
+    const pass = $('#rPass').value;
+    let msg = '';
+    if (f.name.split(/\s+/).length < 2) msg = 'Escribe tu nombre y apellido.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) msg = 'Escribe un correo válido.';
+    else if (allUsers().some(u => u.email === f.email)) msg = 'Ese correo ya tiene una cuenta.';
+    else if (!f.addr) msg = 'Escribe la dirección de recojo.';
+    else if (pass.length < 6) msg = 'La contraseña debe tener al menos 6 caracteres.';
+    else if (pass !== $('#rPass2').value) msg = 'Las contraseñas no coinciden.';
+    else if (!$('#rOk').checked) msg = 'Debes aceptar el uso de tus datos para continuar.';
+    if (msg) return renderRegister(msg, f);
+    const parts = f.name.split(/\s+/);
+    db.accounts.push({ email: f.email, pass, role: 'ciudadano', name: f.name, short: (parts[0][0] + parts[1][0]).toUpperCase(), place: `${f.dist}, Trujillo`, label: 'Ciudadano', kind: f.kind, addr: `${f.addr} · ${f.dist}` });
+    db.profiles[f.email] = newProfile();
+    save();
+    setSession({ email: f.email, role: 'ciudadano' });
+    go('#/inicio');
+    toast(`¡Bienvenido, ${parts[0]}! Recibiste 50 EcoPuntos`);
+  };
+}
+
 function login(email, pass) {
-  const u = USERS.find(x => x.email === email);
-  if (!u || pass !== PASSWORD) return renderLogin('Correo o contraseña incorrectos.');
+  const u = allUsers().find(x => x.email === email);
+  if (!u || pass !== (u.pass || PASSWORD)) return renderLogin('Correo o contraseña incorrectos.');
   setSession({ email: u.email, role: u.role });
   go(HOME[u.role]);
 }
@@ -213,7 +284,10 @@ function switchTo(role) {
   go(HOME[role]);
   toast(`Modo ${u.label.toLowerCase()} · ${u.name}`);
 }
-const me = () => USERS.find(u => u.email === session.email);
+const allUsers = () => USERS.concat(db.accounts || []);
+const me = () => allUsers().find(u => u.email === session.email);
+const newProfile = () => ({ badge: 'Nuevo en ReCiclo', points: 50, kgReg: 0, kgConf: 0, pickups: 0, lote: [], history: [], months: [['Jun', 0, 0], ['Jul', 0, 0], ['Ago', 0, 0], ['Set', 0, 0], ['Oct', 0, 0], ['Nov', 0, 0]], redeemed: [] });
+const P = () => db.profiles[session.email] || (db.profiles[session.email] = newProfile());
 
 function mobile(page, v) {
   const tabs = session.role === 'ciudadano'
@@ -240,7 +314,7 @@ function bind() {
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = e => ACT[b.dataset.act](b.dataset.arg, e));
 }
 
-const myActive = () => db.requests.filter(r => r.owner === 'carmen' && r.status < 4).slice(-1)[0];
+const myActive = () => db.requests.filter(r => r.owner === session.email && r.status < 4).slice(-1)[0];
 
 function mapSvg(sel, onlyOne) {
   const pins = Object.entries(RECYCLERS).filter(([k]) => !onlyOne || k === onlyOne);
@@ -267,9 +341,9 @@ function mapSvg(sel, onlyOne) {
 }
 
 function loteHtml(editable = true) {
-  if (!db.lote.length) return `<div class="card"><div class="between"><b>Tu lote de recojo</b>${editable ? `<button class="green strong small" data-go="#/clasificar">+ Agregar</button>` : ''}</div><div class="empty">Tu lote está vacío. Clasifica un residuo para empezar.</div></div>`;
+  if (!P().lote.length) return `<div class="card"><div class="between"><b>Tu lote de recojo</b>${editable ? `<button class="green strong small" data-go="#/clasificar">+ Agregar</button>` : ''}</div><div class="empty">Tu lote está vacío. Clasifica un residuo para empezar.</div></div>`;
   return `<div class="card"><div class="between" style="margin-bottom:10px"><b>Tu lote de recojo</b>${editable ? `<button class="green strong small" data-go="#/clasificar">+ Agregar</button>` : ''}</div>
-    <div class="chips">${db.lote.map(l => `<span class="chip-btn"><span class="dot" style="background:${MATS[l.mat].color}"></span> ${l.label}</span>`).join('')}<span class="chip-btn"><span class="dot" style="background:#3a46a8"></span> Limpio y amarrado</span></div></div>`;
+    <div class="chips">${P().lote.map(l => `<span class="chip-btn"><span class="dot" style="background:${MATS[l.mat].color}"></span> ${l.label}</span>`).join('')}<span class="chip-btn"><span class="dot" style="background:#3a46a8"></span> Limpio y amarrado</span></div></div>`;
 }
 
 function vInicio() {
@@ -284,10 +358,10 @@ function vInicio() {
     html: cols(`
     <div class="mode"><div><span class="dot"></span> Modo: Ciudadano</div><button data-act="switch" data-arg="reciclador">${I.swap(14)} Cambiar a reciclador</button></div>
     <section class="hero">
-      <div class="between"><span class="chip">✓ Vecina ejemplar</span><span class="pill gold">${db.points} EcoPuntos</span></div>
+      <div class="between"><span class="chip">✓ ${P().badge}</span><span class="pill gold">${P().points} EcoPuntos</span></div>
       <h2>¡Hola, ${u.name.split(' ')[0]}!</h2><div class="sub">${u.place}</div>
       <div class="label" style="color:#d9efe1;margin-top:14px">Tu impacto este mes</div>
-      <div class="stats3"><div><b>${num(db.kgReg)}</b><span>kg registrados</span></div><div><b>${num(db.kgConf)}</b><span>kg confirmados</span></div><div><b>${db.pickups}</b><span>recojos</span></div></div>
+      <div class="stats3"><div><b>${num(P().kgReg)}</b><span>kg registrados</span></div><div><b>${num(P().kgConf)}</b><span>kg confirmados</span></div><div><b>${P().pickups}</b><span>recojos</span></div></div>
     </section>
     ${r ? `<section class="card">
       <div class="between"><span class="label"><span class="dot"></span>Recojo programado</span><span class="pill">${statusTxt}</span></div>
@@ -322,7 +396,7 @@ function vClasificar() {
   else cam = `<div class="camera"><img src="${s.img}" alt="Residuo"><div class="frame"></div>${s.busy ? '<div class="scan"></div><div class="hint">Analizando…</div>' : `<div class="match">✓ ${s.conf} % coincidencia</div><div class="hint">Mantén el objeto dentro del recuadro</div>`}<div class="tag">● IA VISIÓN ACTIVA</div></div>`;
   return {
     kicker: 'Clasificador IA', title: 'Clasificar residuo', back: '#/inicio',
-    right: `<span class="pill lav">Lote: ${db.lote.length}</span>`,
+    right: `<span class="pill lav">Lote: ${P().lote.length}</span>`,
     html: cols(`
     ${cam}
     <input id="file" type="file" accept="image/*" capture="environment" class="hidden">
@@ -406,13 +480,13 @@ function vSolicitar() {
     <div class="section-title" style="font-size:16px">Franja horaria</div>
     <div class="seg">${['7:00–9:00', '9:00–11:00', '14:00–16:00'].map(d => `<button class="${ui.slot === d ? 'on' : ''}" data-act="slot" data-arg="${d}">${d}</button>`).join('')}</div>
     <label class="field"><span>Indicaciones para el reciclador</span><textarea id="note" rows="2" placeholder="Ej.: tocar el timbre del 2.º piso">${esc(ui.note)}</textarea></label>
-    <button class="btn" data-act="confirmRequest" ${db.lote.length ? '' : 'disabled'}>${I.check(16)} Confirmar solicitud</button>`),
+    <button class="btn" data-act="confirmRequest" ${P().lote.length ? '' : 'disabled'}>${I.check(16)} Confirmar solicitud</button>`),
     after: () => { const n = $('#note'); if (n) n.oninput = () => { ui.note = n.value; }; }
   };
 }
 
 function vSeguimiento() {
-  const r = myActive() || db.requests.filter(x => x.owner === 'carmen').slice(-1)[0];
+  const r = myActive() || db.requests.filter(x => x.owner === session.email).slice(-1)[0];
   if (!r) return { kicker: 'Seguimiento', title: 'Tu recojo', back: '#/inicio', html: `<div class="card empty">No tienes recojos. <br><br><button class="btn" data-go="#/solicitar">Solicitar recojo</button></div>` };
   const rec = r.rec ? RECYCLERS[r.rec] : null;
   const tl = STEPS.map((s, i) => {
@@ -436,30 +510,30 @@ function vSeguimiento() {
 }
 
 function vImpacto() {
-  const max = Math.max(...db.months.map(m => m[1] + m[2]));
-  const confirmed = db.months.reduce((a, m) => a + m[1], 0);
-  const declared = db.months.reduce((a, m) => a + m[1] + m[2], 0);
-  const mine = db.requests.filter(r => r.owner === 'carmen');
+  const max = Math.max(1, ...P().months.map(m => m[1] + m[2]));
+  const confirmed = P().months.reduce((a, m) => a + m[1], 0);
+  const declared = P().months.reduce((a, m) => a + m[1] + m[2], 0);
+  const mine = db.requests.filter(r => r.owner === session.email);
   const rewards = [['S/ 5 de descuento en bodega aliada', 200, 'Bodegas de Víctor Larco'], ['Kit de bolsas para separar', 300, 'Recicla Trujillo'], ['Planta nativa para tu casa', 500, 'Municipalidad de Trujillo']];
   return {
     kicker: 'ReCiclo Trujillo', title: 'Mi impacto', icon: I.leaf(20),
-    right: `<span class="pill gold">${db.points} pts</span>`,
+    right: `<span class="pill gold">${P().points} pts</span>`,
     html: cols(`
-    <div class="kpi3"><div class="card dark"><b>${num(declared)}</b><span>kg recuperados</span></div><div class="card"><b>${db.pickups + 10}</b><span>recojos</span></div><div class="card"><b>${Math.round(confirmed / declared * 100)} %</b><span>confirmado</span></div></div>
+    <div class="kpi3"><div class="card dark"><b>${num(declared)}</b><span>kg recuperados</span></div><div class="card"><b>${P().pickups}</b><span>recojos</span></div><div class="card"><b>${declared ? Math.round(confirmed / declared * 100) : 0} %</b><span>confirmado</span></div></div>
     <section class="card">
       <div class="between"><b>Kg por mes</b><div class="legend"><span><i style="background:#2d6a45"></i>Confirmado</span><span><i style="background:#b9dcc4"></i>Declarado</span></div></div>
-      <div class="bars">${db.months.map(m => `<div><div class="stack"><span class="d" style="height:${m[2] / max * 120}px"></span><span class="c" style="height:${m[1] / max * 120}px"></span></div><small>${m[0]}</small></div>`).join('')}</div>
+      <div class="bars">${P().months.map(m => `<div><div class="stack"><span class="d" style="height:${m[2] / max * 120}px"></span><span class="c" style="height:${m[1] / max * 120}px"></span></div><small>${m[0]}</small></div>`).join('')}</div>
     </section>
-    <div class="banner">${I.bldg(18)}<span>Tu barrio va <b>2.º</b> en Víctor Larco este mes. Tu aporte suma al avance de tu zona.</span></div>`, `
+    <div class="banner">${I.bldg(18)}<span>Tu barrio va <b>2.º</b> en ${me().place.split(',')[0]} este mes. Tu aporte suma al avance de tu zona.</span></div>`, `
     <div class="section-title">Canjear beneficios</div>
     <div class="list">${rewards.map(([t, p, s], i) => {
-      const done = db.redeemed.includes(i);
-      return `<div class="card between"><div class="grow"><b>${t}</b><div class="small muted">${p} pts · ${s}</div></div>${done ? '<span class="pill">Canjeado</span>' : db.points >= p ? `<button class="btn sm" data-act="redeem" data-arg="${i}">Canjear</button>` : `<span class="small muted">Faltan ${p - db.points} pts</span>`}</div>`;
+      const done = P().redeemed.includes(i);
+      return `<div class="card between"><div class="grow"><b>${t}</b><div class="small muted">${p} pts · ${s}</div></div>${done ? '<span class="pill">Canjeado</span>' : P().points >= p ? `<button class="btn sm" data-act="redeem" data-arg="${i}">Canjear</button>` : `<span class="small muted">Faltan ${p - P().points} pts</span>`}</div>`;
     }).join('')}</div>
     <div class="section-title">EcoTickets e historial</div>
     <div class="list">
       ${mine.slice().reverse().map(r => `<div class="card between"><div class="grow"><b>${esc(r.items)}</b><div class="small muted">${r.id} · ${r.rec ? RECYCLERS[r.rec].name : 'sin asignar'}</div></div>${r.status >= 3 ? `<button class="pill" data-act="showTicket" data-arg="${r.id}">EcoTicket</button>` : '<span class="pill warn">Pendiente</span>'}</div>`).join('')}
-      ${db.history.map(h => `<div class="card between"><div class="grow"><b>${h.t}</b><div class="small muted">${h.s}</div></div><span class="pill">+${h.pts} pts</span></div>`).join('')}
+      ${P().history.map(h => `<div class="card between"><div class="grow"><b>${h.t}</b><div class="small muted">${h.s}</div></div><span class="pill">+${h.pts} pts</span></div>`).join('')}
     </div>
     <button class="btn soft mob-only" data-act="logout">${I.logout(16)} Cerrar sesión</button>`)
   };
@@ -679,10 +753,10 @@ const ACT = {
     const q = ui.scan.qty;
     const kg = +(q * m.kgu).toFixed(2);
     const label = m.unit === 'kg' ? `${m.short} · aprox. ${q} kg` : `${m.short} · ${q} ${m.unit}`;
-    const ex = db.lote.find(l => l.mat === ui.scan.mat);
+    const ex = P().lote.find(l => l.mat === ui.scan.mat);
     if (ex) { ex.qty += q; ex.kg = +(ex.kg + kg).toFixed(2); ex.label = m.unit === 'kg' ? `${m.short} · aprox. ${ex.qty} kg` : `${m.short} · ${ex.qty} ${m.unit}`; }
-    else db.lote.push({ mat: ui.scan.mat, qty: q, label, kg });
-    db.kgReg = +(db.kgReg + kg).toFixed(1);
+    else P().lote.push({ mat: ui.scan.mat, qty: q, label, kg });
+    P().kgReg = +(P().kgReg + kg).toFixed(1);
     save();
     ui.scan = null;
     toast(`${label} agregado al lote`);
@@ -700,14 +774,14 @@ const ACT = {
   day: d => { ui.day = d; render(); },
   slot: s => { ui.slot = s; render(); },
   confirmRequest: () => {
-    if (!db.lote.length) return;
+    if (!P().lote.length) return;
     const id = 'RT-' + (20482 + db.requests.length);
     db.requests.push({
-      id, owner: 'carmen', who: 'Carmen R. (hogar)', addr: 'Av. Larco 1240 · Víctor Larco Herrera',
-      items: db.lote.map(l => l.label.replace(' · ', ' ')).join(' · '), kg: +db.lote.reduce((a, l) => a + l.kg, 0).toFixed(1),
+      id, owner: session.email, who: `${me().name.split(' ')[0]} ${(me().name.split(' ')[1] || '').charAt(0)}. (${me().kind || 'hogar'})`, addr: me().addr || 'Trujillo',
+      items: P().lote.map(l => l.label.replace(' · ', ' ')).join(' · '), kg: +P().lote.reduce((a, l) => a + l.kg, 0).toFixed(1),
       rec: ui.pick, day: ui.day, slot: ui.slot, note: ui.note.trim(), status: 0, real: null, near: 'A 250 m'
     });
-    db.lote = [];
+    P().lote = [];
     ui.note = '';
     save();
     toast(`Solicitud ${id} enviada a ${RECYCLERS[ui.pick].name}`);
@@ -716,9 +790,9 @@ const ACT = {
   showTicket: id => ticketSheet(id),
   redeem: i => {
     const cost = [200, 300, 500][i];
-    if (db.points < cost) return;
-    db.points -= cost;
-    db.redeemed.push(Number(i));
+    if (P().points < cost) return;
+    P().points -= cost;
+    P().redeemed.push(Number(i));
     save();
     toast('Beneficio canjeado');
     render();
@@ -744,12 +818,12 @@ const ACT = {
     db.rec.kg = +(db.rec.kg + r.real).toFixed(1);
     db.rec.done++;
     db.rec.income = +(db.rec.income + r.real * 0.4).toFixed(2);
-    if (r.owner === 'carmen') {
-      const pts = Math.round(r.real * 8);
-      db.points += pts;
-      db.kgConf = +(db.kgConf + r.real).toFixed(1);
-      db.pickups++;
-      db.months[5][1] = +(db.months[5][1] + r.real).toFixed(1);
+    const op = db.profiles[r.owner];
+    if (op) {
+      op.points += Math.round(r.real * 8);
+      op.kgConf = +(op.kgConf + r.real).toFixed(1);
+      op.pickups++;
+      op.months[5][1] = +(op.months[5][1] + r.real).toFixed(1);
     }
     save();
     closeModal();
