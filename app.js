@@ -112,6 +112,7 @@ const num = (n, d = 1) => {
   return (Number(n) < 0 ? '-' : '') + int + (b ? ',' + b : '');
 };
 const go = h => { location.hash = h; };
+const cols = (a, b) => `<div class="cols"><div class="col">${a}</div><div class="col">${b}</div></div>`;
 const $ = s => document.querySelector(s);
 
 function toast(msg) {
@@ -227,7 +228,7 @@ function mobile(page, v) {
       ${v.right || ''}
     </header>
     <main class="content">${v.html}</main>
-    <nav class="tabbar">${tabs.map(([k, l, ic]) => `<button class="${active === k ? 'on' : ''}" data-tab="${k}"><i>${ic(20)}</i>${l}</button>`).join('')}</nav>
+    <nav class="tabbar"><div class="side-brand brand"><div class="brand-logo">${I.logo(22)}</div><div><b>ReCiclo Trujillo</b><small>${session.role === 'ciudadano' ? 'Modo ciudadano' : 'Modo reciclador'}</small></div></div>${tabs.map(([k, l, ic]) => `<button class="${active === k ? 'on' : ''}" data-tab="${k}"><i>${ic(20)}</i>${l}</button>`).join('')}<div class="side-user">${me().name}<br><button data-act="logout">Cerrar sesión</button></div></nav>
   </div>`;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => b.dataset.tab === '__ciudadano' ? switchTo('ciudadano') : go('#/' + b.dataset.tab));
   bind();
@@ -280,7 +281,7 @@ function vInicio() {
   return {
     kicker: 'ReCiclo Trujillo', title: 'Inicio',
     right: `<button class="avatar" data-act="logout" title="Cerrar sesión">${u.short}</button>`,
-    html: `
+    html: cols(`
     <div class="mode"><div><span class="dot"></span> Modo: Ciudadano</div><button data-act="switch" data-arg="reciclador">${I.swap(14)} Cambiar a reciclador</button></div>
     <section class="hero">
       <div class="between"><span class="chip">✓ Vecina ejemplar</span><span class="pill gold">${db.points} EcoPuntos</span></div>
@@ -296,7 +297,7 @@ function vInicio() {
       </div>
       <div class="progress"><i style="width:${pct}%"></i></div>
       <div class="btn-row" style="margin-top:12px"><button class="btn" data-go="#/seguimiento">${I.nav(16)} Seguir recojo</button><button class="btn soft" data-act="call">Llamar</button></div>
-    </section>` : `<section class="card"><div class="label"><span class="dot"></span>Sin recojos activos</div><p class="small muted" style="margin:8px 0 12px">Clasifica tus residuos y solicita un recojo a domicilio.</p><button class="btn" data-go="#/solicitar">Solicitar recojo</button></section>`}
+    </section>` : `<section class="card"><div class="label"><span class="dot"></span>Sin recojos activos</div><p class="small muted" style="margin:8px 0 12px">Clasifica tus residuos y solicita un recojo a domicilio.</p><button class="btn" data-go="#/solicitar">Solicitar recojo</button></section>`}`, `
     <div class="between"><span class="section-title">Acciones rápidas</span><span class="small muted">Servicios al instante</span></div>
     <div class="actions">
       <button class="action" data-go="#/clasificar"><div class="ic">${I.scan(20)}</div><b>Clasificar residuo</b><span>Identifícalo con la cámara</span></button>
@@ -304,7 +305,7 @@ function vInicio() {
       <button class="action" data-go="#/rutas"><div class="ic">${I.pin(20)}</div><b>Recicladores</b><span>Cerca de ti hoy</span></button>
       <button class="action" data-go="#/impacto"><div class="ic">${I.leaf(20)}</div><b>Mi impacto</b><span>Kg, EcoPuntos y canjes</span></button>
     </div>
-    <div class="banner">${I.leaf(18)}<span><b>Cada kilo dignifica el trabajo.</b> Tus entregas apoyan a recicladores formalizados de Trujillo.</span></div>`
+    <div class="banner">${I.leaf(18)}<span><b>Cada kilo dignifica el trabajo.</b> Tus entregas apoyan a recicladores formalizados de Trujillo.</span></div>`)
   };
 }
 
@@ -322,10 +323,10 @@ function vClasificar() {
   return {
     kicker: 'Clasificador IA', title: 'Clasificar residuo', back: '#/inicio',
     right: `<span class="pill lav">Lote: ${db.lote.length}</span>`,
-    html: `
+    html: cols(`
     ${cam}
     <input id="file" type="file" accept="image/*" capture="environment" class="hidden">
-    <div class="btn-row"><button class="btn" data-act="pickFile">${I.camera(16)} Tomar o subir foto</button><button class="btn soft" data-act="sample">Usar ejemplo</button></div>
+    <div class="btn-row"><button class="btn" data-act="pickFile">${I.camera(16)} Tomar o subir foto</button><button class="btn soft" data-act="sample">Usar ejemplo</button></div>`, `
     ${m && !s.busy ? `
     <section class="card">
       <div class="row"><div class="avatar g lg">${I.logo(22)}</div><div class="grow"><div class="label">Material detectado</div><b style="font-size:20px">${m.name}</b><div class="small muted">${m.cat}</div></div><span class="pill">${s.conf} % certeza</span></div>
@@ -344,7 +345,7 @@ function vClasificar() {
       <ol class="steps">${m.steps.map((st, i) => `<li><span class="n">${i + 1}</span><div><b class="small">${st[0]}</b><div class="xs muted">${st[1]}</div></div></li>`).join('')}</ol>
     </section>
     <button class="btn" data-act="addLote">${I.plus(16)} Agregar al lote de recojo</button>
-    <p class="xs muted" style="text-align:center">La IA solo sugiere; el reciclador confirma el material y el peso.</p>` : ''}`,
+    <p class="xs muted" style="text-align:center">La IA solo sugiere; el reciclador confirma el material y el peso.</p>` : `<div class="card empty desk-only">${I.scan(36)}<br><br>Toma o sube una foto, o usa el ejemplo, para ver el material detectado, su EcoValor y cómo prepararlo.</div>`}`),
     after: () => {
       const f = $('#file');
       if (f) f.onchange = () => {
@@ -374,8 +375,8 @@ function vRutas() {
   return {
     kicker: 'ReCiclo Trujillo', title: 'Recicladores y rutas',
     right: `<button class="avatar" data-act="logout" title="Cerrar sesión">${me().short}</button>`,
-    html: `
-    ${mapSvg(sel)}
+    html: cols(`
+    ${mapSvg(sel)}`, `
     <section class="card sel">
       <div class="row"><div class="avatar g lg">${r.short}</div><div class="grow"><b>${r.name}</b><div class="small muted">${r.asoc}</div><div class="small strong green">A ${r.dist} · ${r.place}</div></div><span class="rating">★ ${r.rating}</span></div>
       <div class="inner" style="margin-top:12px">
@@ -387,16 +388,16 @@ function vRutas() {
       <button class="btn soft" style="margin-top:8px" data-act="carnet" data-arg="${sel}">Ver perfil y carnet formal</button>
     </section>
     <div class="list">${Object.entries(RECYCLERS).filter(([k]) => k !== sel).map(([k, x]) => `
-      <button class="card row" style="text-align:left" data-act="pickRec" data-arg="${k}"><div class="avatar g lg">${x.short}</div><div class="grow"><b>${x.name}</b><div class="small muted">${x.asoc}</div><div class="small strong green">A ${x.dist} · ${x.place}</div></div><span class="rating">★ ${x.rating}</span></button>`).join('')}</div>`
+      <button class="card row" style="text-align:left" data-act="pickRec" data-arg="${k}"><div class="avatar g lg">${x.short}</div><div class="grow"><b>${x.name}</b><div class="small muted">${x.asoc}</div><div class="small strong green">A ${x.dist} · ${x.place}</div></div><span class="rating">★ ${x.rating}</span></button>`).join('')}</div>`)
   };
 }
 
 function vSolicitar() {
   return {
     kicker: 'Recojo a domicilio', title: 'Solicitar recojo', back: '#/inicio',
-    html: `
+    html: cols(`
     ${loteHtml()}
-    ${mapSvg(ui.pick)}
+    ${mapSvg(ui.pick)}`, `
     <div class="section-title" style="font-size:16px">Elige reciclador formalizado</div>
     <div class="list">${Object.entries(RECYCLERS).map(([k, r]) => `
       <button class="card row ${ui.pick === k ? 'sel' : ''}" style="text-align:left" data-act="pickRec" data-arg="${k}"><div class="avatar g lg">${r.short}</div><div class="grow"><b>${r.name}</b><div class="small muted">Carnet ${r.carnet} · ${r.dist} · ★ ${r.rating}</div></div><span class="radio ${ui.pick === k ? 'on' : ''}"></span></button>`).join('')}</div>
@@ -405,7 +406,7 @@ function vSolicitar() {
     <div class="section-title" style="font-size:16px">Franja horaria</div>
     <div class="seg">${['7:00–9:00', '9:00–11:00', '14:00–16:00'].map(d => `<button class="${ui.slot === d ? 'on' : ''}" data-act="slot" data-arg="${d}">${d}</button>`).join('')}</div>
     <label class="field"><span>Indicaciones para el reciclador</span><textarea id="note" rows="2" placeholder="Ej.: tocar el timbre del 2.º piso">${esc(ui.note)}</textarea></label>
-    <button class="btn" data-act="confirmRequest" ${db.lote.length ? '' : 'disabled'}>${I.check(16)} Confirmar solicitud</button>`,
+    <button class="btn" data-act="confirmRequest" ${db.lote.length ? '' : 'disabled'}>${I.check(16)} Confirmar solicitud</button>`),
     after: () => { const n = $('#note'); if (n) n.oninput = () => { ui.note = n.value; }; }
   };
 }
@@ -424,13 +425,13 @@ function vSeguimiento() {
   }).join('');
   return {
     kicker: 'Seguimiento', title: 'Tu recojo en curso', back: '#/inicio',
-    html: `
+    html: cols(`
     <div class="card"><div class="between" style="margin-bottom:8px"><b>Tu lote de recojo</b><span class="xs muted">${r.id}</span></div><div class="small">${esc(r.items)}</div>${r.note ? `<div class="xs muted" style="margin-top:6px">Indicaciones: ${esc(r.note)}</div>` : ''}</div>
     ${mapSvg(r.rec || ui.pick, r.rec)}
-    <section class="hero row" style="padding:16px"><div class="avatar lg" style="background:#fff;color:#1f4d31">${rec ? rec.short : '…'}</div><div class="grow"><div class="xs" style="opacity:.85">Código ${r.id} · ${r.day} · ${r.slot}</div><b style="font-size:18px">${rec ? rec.name : 'Esperando aceptación'}</b><div class="small" style="opacity:.85">${['Visible para recicladores de la zona', 'Solicitud aceptada', 'En camino a tu dirección', 'Recojo completado', 'Material valorizado'][r.status]}</div></div></section>
+    <section class="hero row" style="padding:16px"><div class="avatar lg" style="background:#fff;color:#1f4d31">${rec ? rec.short : '…'}</div><div class="grow"><div class="xs" style="opacity:.85">Código ${r.id} · ${r.day} · ${r.slot}</div><b style="font-size:18px">${rec ? rec.name : 'Esperando aceptación'}</b><div class="small" style="opacity:.85">${['Visible para recicladores de la zona', 'Solicitud aceptada', 'En camino a tu dirección', 'Recojo completado', 'Material valorizado'][r.status]}</div></div></section>`, `
     <section class="card"><b style="display:block;margin-bottom:14px">Trazabilidad del material</b><ul class="timeline">${tl}</ul></section>
     <div class="btn-row"><button class="btn soft" data-act="call">${I.phone(16)} Llamar</button>${r.status >= 3 ? `<button class="btn" data-act="showTicket" data-arg="${r.id}">${I.qr(16)} Ver EcoTicket</button>` : `<button class="btn" data-go="#/inicio">Volver al inicio</button>`}</div>
-    <p class="xs muted" style="text-align:center">El estado se actualiza cuando el reciclador y el centro de acopio confirman cada paso.</p>`
+    <p class="xs muted" style="text-align:center">El estado se actualiza cuando el reciclador y el centro de acopio confirman cada paso.</p>`)
   };
 }
 
@@ -443,13 +444,13 @@ function vImpacto() {
   return {
     kicker: 'ReCiclo Trujillo', title: 'Mi impacto', icon: I.leaf(20),
     right: `<span class="pill gold">${db.points} pts</span>`,
-    html: `
+    html: cols(`
     <div class="kpi3"><div class="card dark"><b>${num(declared)}</b><span>kg recuperados</span></div><div class="card"><b>${db.pickups + 10}</b><span>recojos</span></div><div class="card"><b>${Math.round(confirmed / declared * 100)} %</b><span>confirmado</span></div></div>
     <section class="card">
       <div class="between"><b>Kg por mes</b><div class="legend"><span><i style="background:#2d6a45"></i>Confirmado</span><span><i style="background:#b9dcc4"></i>Declarado</span></div></div>
       <div class="bars">${db.months.map(m => `<div><div class="stack"><span class="d" style="height:${m[2] / max * 120}px"></span><span class="c" style="height:${m[1] / max * 120}px"></span></div><small>${m[0]}</small></div>`).join('')}</div>
     </section>
-    <div class="banner">${I.bldg(18)}<span>Tu barrio va <b>2.º</b> en Víctor Larco este mes. Tu aporte suma al avance de tu zona.</span></div>
+    <div class="banner">${I.bldg(18)}<span>Tu barrio va <b>2.º</b> en Víctor Larco este mes. Tu aporte suma al avance de tu zona.</span></div>`, `
     <div class="section-title">Canjear beneficios</div>
     <div class="list">${rewards.map(([t, p, s], i) => {
       const done = db.redeemed.includes(i);
@@ -460,7 +461,7 @@ function vImpacto() {
       ${mine.slice().reverse().map(r => `<div class="card between"><div class="grow"><b>${esc(r.items)}</b><div class="small muted">${r.id} · ${r.rec ? RECYCLERS[r.rec].name : 'sin asignar'}</div></div>${r.status >= 3 ? `<button class="pill" data-act="showTicket" data-arg="${r.id}">EcoTicket</button>` : '<span class="pill warn">Pendiente</span>'}</div>`).join('')}
       ${db.history.map(h => `<div class="card between"><div class="grow"><b>${h.t}</b><div class="small muted">${h.s}</div></div><span class="pill">+${h.pts} pts</span></div>`).join('')}
     </div>
-    <button class="btn soft" data-act="logout">${I.logout(16)} Cerrar sesión</button>`
+    <button class="btn soft mob-only" data-act="logout">${I.logout(16)} Cerrar sesión</button>`)
   };
 }
 
@@ -475,15 +476,15 @@ function vRuta() {
   return {
     kicker: 'Modo reciclador', title: 'Mi ruta de hoy', icon: I.truck(20),
     right: `<button class="avatar g" data-act="logout" title="Cerrar sesión">${u.short}</button>`,
-    html: `
+    html: cols(`
     <section class="card">
       <div class="row"><div class="avatar g lg">${u.short}</div><div class="grow"><b style="font-size:18px">${u.name}</b> <span class="pill dark" style="font-size:10px">SEGAT #412</span><div class="small muted">${u.place}</div></div></div>
       <div class="inner between" style="margin-top:12px"><div><b class="small"><span class="dot"></span> ${db.rec.service ? 'En servicio en ruta' : 'Fuera de servicio'}</b><div class="xs muted">${db.rec.service ? 'Recibiendo solicitudes de tu zona' : 'No recibirás nuevas solicitudes'}</div></div><button class="switch ${db.rec.service ? 'on' : ''}" data-act="service"></button></div>
     </section>
     <div class="kpi3"><div class="card"><b>${num(db.rec.kg)} <small class="xs">kg</small></b><span>pesados hoy</span></div><div class="card"><b>${db.rec.done}<small class="xs">/${db.rec.total}</small></b><span>recojos</span></div><div class="card"><b>S/ ${num(db.rec.income, 2)}</b><span>ingreso hoy</span></div></div>
-    <div class="banner" style="background:var(--lav);color:var(--lav-ink)">${I.nav(16)}<span class="grow">Sector: <b>Víctor Larco · Urb. San Andrés</b></span><span class="pill dark">GPS activo</span></div>
+    <div class="banner" style="background:var(--lav);color:var(--lav-ink)">${I.nav(16)}<span class="grow">Sector: <b>Víctor Larco · Urb. San Andrés</b></span><span class="pill dark">GPS activo</span></div>`, `
     <div class="between"><span class="section-title">Solicitudes en tu zona</span><span class="pill">${fresh} nuevas</span></div>
-    <div class="list">${!db.rec.service ? '<div class="card empty">Activa el servicio para ver solicitudes.</div>' : reqs.length ? reqs.map(r => recCard(r)).join('') : '<div class="card empty">No hay solicitudes pendientes en tu zona.</div>'}</div>`
+    <div class="list">${!db.rec.service ? '<div class="card empty">Activa el servicio para ver solicitudes.</div>' : reqs.length ? reqs.map(r => recCard(r)).join('') : '<div class="card empty">No hay solicitudes pendientes en tu zona.</div>'}</div>`)
   };
 }
 
@@ -505,11 +506,11 @@ function recCard(r) {
 function vMapaRec() {
   return {
     kicker: 'Modo reciclador', title: 'Mapa de la zona', icon: I.pin(20),
-    html: `${mapSvg('manuel', 'manuel')}
+    html: cols(`${mapSvg('manuel', 'manuel')}`, `
     <div class="section-title">Puntos de la ruta</div>
     <div class="list">${zoneRequests().map(r => `<div class="card row"><div class="avatar">${I.pin(18)}</div><div class="grow"><b>${esc(r.addr)}</b><div class="small muted">${r.near} · ${num(r.real || r.kg, 0)} kg</div></div></div>`).join('') || '<div class="card empty">Sin puntos pendientes.</div>'}
       <div class="card row"><div class="avatar g">${I.bldg(18)}</div><div class="grow"><b>Centro de acopio SEGAT España</b><div class="small muted">Recepción 8:00–17:00 · cartón, PET, vidrio, metales</div></div></div>
-    </div>`
+    </div>`)
   };
 }
 
@@ -517,11 +518,11 @@ function vIngresos() {
   const done = db.requests.filter(r => r.rec === 'manuel' && r.status >= 3);
   return {
     kicker: 'Modo reciclador', title: 'Ingresos', icon: I.cash(20),
-    html: `
+    html: cols(`
     <div class="kpi3"><div class="card dark"><b>S/ ${num(db.rec.income, 2)}</b><span>hoy</span></div><div class="card"><b>S/ 412</b><span>este mes</span></div><div class="card"><b>${num(db.rec.kg)}</b><span>kg hoy</span></div></div>
-    <div class="banner">${I.leaf(18)}<span>Precios referenciales por kg: cartón S/ 0,35 · PET S/ 0,80 · vidrio S/ 0,15 · aluminio S/ 3,20. El precio final lo acuerda el centro de acopio.</span></div>
+    <div class="banner">${I.leaf(18)}<span>Precios referenciales por kg: cartón S/ 0,35 · PET S/ 0,80 · vidrio S/ 0,15 · aluminio S/ 3,20. El precio final lo acuerda el centro de acopio.</span></div>`, `
     <div class="section-title">EcoTickets emitidos</div>
-    <div class="list">${done.length ? done.map(r => `<div class="card between"><div class="grow"><b>${r.id} · ${num(r.real)} kg</b><div class="small muted">${esc(r.who)}</div></div><button class="pill" data-act="showTicket" data-arg="${r.id}">Ver QR</button></div>`).join('') : '<div class="card empty">Aún no emites EcoTickets hoy.</div>'}</div>`
+    <div class="list">${done.length ? done.map(r => `<div class="card between"><div class="grow"><b>${r.id} · ${num(r.real)} kg</b><div class="small muted">${esc(r.who)}</div></div><button class="pill" data-act="showTicket" data-arg="${r.id}">Ver QR</button></div>`).join('') : '<div class="card empty">Aún no emites EcoTickets hoy.</div>'}</div>`)
   };
 }
 
