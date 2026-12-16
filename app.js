@@ -143,12 +143,19 @@ const ROUTES = {
   muni: ['muni', 'acopio']
 };
 
+let lastPage = null;
+const motion = () => window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function render() {
   const [, page = '', sub = 'resumen'] = location.hash.split('/');
+  if (window.ScrollTrigger) ScrollTrigger.getAll().forEach(t => t.kill());
+  const fresh = page + sub !== lastPage;
+  lastPage = page + sub;
   if (!session) {
-    if (page === 'registro') return renderRegister();
-    if (page !== 'login') return go('#/login');
-    return renderLogin();
+    window.scrollTo(0, 0);
+    if (page === 'registro') { renderRegister(); return authMotion(); }
+    if (page === 'login') { renderLogin(); return authMotion(); }
+    return renderLanding();
   }
   if (page === 'login' || page === 'registro' || !ROUTES[session.role].includes(page)) return go(HOME[session.role]);
   window.scrollTo(0, 0);
@@ -156,19 +163,168 @@ function render() {
     inicio: vInicio, clasificar: vClasificar, rutas: vRutas, solicitar: vSolicitar, seguimiento: vSeguimiento, impacto: vImpacto,
     ruta: vRuta, mapa: vMapaRec, ingresos: vIngresos
   }[page];
-  if (view) return mobile(page, view());
-  return panel(page, sub);
+  if (fresh) window.scrollTo(0, 0);
+  if (view) mobile(page, view());
+  else panel(page, sub);
+  if (fresh) viewMotion();
+}
+
+function countUp(el) {
+  const txt = el.textContent;
+  const m = txt.match(/^(\D*?)(\d[\d\s]*)(,(\d+))?(\D*)$/);
+  if (!m) return;
+  const target = parseFloat(m[2].replace(/\s/g, '') + (m[4] ? '.' + m[4] : ''));
+  const dec = m[4] ? m[4].length : 0;
+  const o = { v: 0 };
+  gsap.to(o, { v: target, duration: 1.2, ease: 'power2.out', onUpdate: () => { el.textContent = m[1] + num(o.v, dec) + m[5]; } });
+}
+
+function viewMotion() {
+  if (!motion()) return;
+  gsap.from('.content .col > *, .content > :not(.cols), .main > section, .main .kpis .card', { y: 18, opacity: 0, duration: .5, stagger: .05, ease: 'power2.out', clearProps: 'all' });
+  document.querySelectorAll('.stats3 b, .kpis .card b').forEach(countUp);
+  gsap.from('.bars .stack', { scaleY: 0, transformOrigin: 'bottom', duration: .8, stagger: .08, ease: 'power3.out', delay: .2 });
+  gsap.from('.dbar i, .progress i', { width: 0, duration: 1, stagger: .05, ease: 'power2.out', delay: .2 });
+  gsap.from('.timeline li', { x: -12, opacity: 0, duration: .4, stagger: .08, delay: .2, clearProps: 'all' });
+}
+
+function authMotion() {
+  if (!motion()) return;
+  gsap.from('.login-hero > *', { y: 30, opacity: 0, duration: .8, stagger: .12, ease: 'power3.out' });
+  gsap.from('.login-card > *', { y: 16, opacity: 0, duration: .5, stagger: .04, ease: 'power2.out', delay: .1 });
+}
+
+function renderLanding() {
+  const steps = [
+    [I.camera(26), 'Registra', 'Toma una foto: la IA sugiere el material y te dice cómo prepararlo. Tú confirmas.'],
+    [I.truck(26), 'Solicita', 'Elige un reciclador formalizado cercano, el día y la franja horaria.'],
+    [I.qr(26), 'Confirma', 'El reciclador pesa tu material, emite un EcoTicket QR y sumas EcoPuntos.']
+  ];
+  const actors = [
+    ['carmen@reciclo.pe', 'Hogares y comercios', 'Saben qué separar, piden el recojo y ven qué pasó con su material.', I.home(24)],
+    ['manuel@reciclo.pe', 'Recicladores', 'Reciben solicitudes cercanas, planifican su ruta y registran el peso real.', I.truck(24)],
+    ['acopio@reciclo.pe', 'Centros de acopio', 'Conocen qué llega antes de que llegue y certifican el origen.', I.bldg(24)],
+    ['muni@reciclo.pe', 'Municipalidad', 'Ve kilos declarados y confirmados por distrito para planificar rutas.', I.map(24)]
+  ];
+  const trace = ['Declarado', 'Aceptado', 'En camino', 'Pesado', 'Valorizado'];
+  $('#app').innerHTML = `
+  <div class="landing">
+    <header class="lnav">
+      <div class="brand"><div class="brand-logo">${I.logo(22)}</div><div><b>ReCiclo Trujillo</b></div></div>
+      <nav class="lnav-links"><button data-scroll="problema">Problema</button><button data-scroll="como">Cómo funciona</button><button data-scroll="actores">Actores</button><button data-scroll="trazabilidad">Trazabilidad</button></nav>
+      <div class="row"><button class="btn soft sm" data-go="#/login">Iniciar sesión</button><button class="btn sm" data-go="#/registro">Crear cuenta</button></div>
+    </header>
+
+    <section class="lhero">
+      <div class="lhero-text">
+        <span class="kicker hx">${I.leaf(14)} Plataforma de reciclaje inteligente · Trujillo</span>
+        <h1 class="hx">Tus reciclables tienen valor. <em>Conéctalos</em> con quien los recupera.</h1>
+        <p class="hx">ReCiclo Trujillo une a hogares y comercios con recicladores formalizados, centros de acopio y la municipalidad, con recojo programado y trazabilidad de cada kilo.</p>
+        <div class="row hx" style="flex-wrap:wrap"><button class="btn big" data-go="#/registro">Crear cuenta gratis</button><button class="btn soft big" data-scroll="actores">Probar la demo</button></div>
+        <div class="trust hx"><span>${I.check(14)} Recicladores formalizados</span><span>${I.check(14)} Trazabilidad QR</span><span>${I.check(14)} IA de apoyo</span></div>
+      </div>
+      <div class="lhero-art">
+        <img src="img/hero.svg" alt="App ReCiclo Trujillo con materiales reciclables">
+        <div class="fchip c1">${I.leaf(14)} +36 EcoPuntos</div>
+        <div class="fchip c2">${I.truck(14)} Recojo 9:00–11:00</div>
+        <div class="fchip c3">${I.scan(14)} PET · 98 %</div>
+      </div>
+      <img class="city" src="img/city.svg" alt="">
+    </section>
+
+    <section id="problema" class="lsec">
+      <div class="lsec-head ru"><span class="kicker">El problema</span><h2>En Trujillo se recupera poco de lo mucho que se podría reciclar.</h2></div>
+      <div class="lstats">
+        <div class="lstat ru"><b class="count" data-to="342.05" data-dec="2">0</b><span>toneladas de residuos al día en el distrito de Trujillo</span><small>MINAM y MPT (2023)</small></div>
+        <div class="lstat ru"><b class="count" data-to="29.68" data-dec="2" data-suf=" %">0</b><span>son inorgánicos aprovechables: botellas, cartón, latas, vidrio</span><small>MINAM y MPT (2023)</small></div>
+        <div class="lstat ru"><b class="count" data-to="1.8" data-dec="1" data-suf=" %">0</b><span>de los residuos municipales del país llega a valorizarse</span><small>Andina (2024), cálculo propio</small></div>
+      </div>
+      <div class="pains">
+        ${['«No sé qué se recicla»', '«No sé a quién entregarlo ni cuándo»', '«No sé si de verdad se aprovechó»'].map(t => `<div class="pain ru">${t}</div>`).join('')}
+      </div>
+    </section>
+
+    <section id="como" class="lsec how">
+      <div class="how-inner">
+        <div class="lsec-head"><span class="kicker">Cómo funciona</span><h2>Reciclar en tres pasos, sin salir de casa.</h2></div>
+        <div class="how-line"><i></i></div>
+        <div class="how-steps">${steps.map(([ic, t, d], i) => `<div class="step"><div class="step-ic">${ic}</div><span class="step-n">0${i + 1}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+      </div>
+    </section>
+
+    <section id="actores" class="lsec">
+      <div class="lsec-head ru"><span class="kicker">Una plataforma, cuatro actores</span><h2>Cada uno ve lo que necesita. Pruébalo con una cuenta demo.</h2></div>
+      <div class="actors">${actors.map(([email, t, d, ic]) => `<div class="actor ru"><div class="actor-ic">${ic}</div><b>${t}</b><p>${d}</p><button class="btn sm" data-demo="${email}">Probar como ${t.split(' ')[0].toLowerCase()}</button></div>`).join('')}</div>
+    </section>
+
+    <section id="trazabilidad" class="lsec trace-sec">
+      <div class="lsec-head ru"><span class="kicker">Trazabilidad</span><h2>Lo declarado se confirma. Cada kilo deja huella.</h2></div>
+      <div class="trace">
+        <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path class="trace-path" d="M20 30 H980" stroke="#2d6a45" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+        <div class="trace-nodes">${trace.map((t, i) => `<div class="tnode"><span>${i + 1}</span><b>${t}</b></div>`).join('')}</div>
+      </div>
+      <p class="trace-note ru">La IA solo sugiere el material; el reciclador confirma el peso real y el centro de acopio registra el ingreso. Así la municipalidad distingue lo declarado de lo confirmado.</p>
+    </section>
+
+    <section class="lcta">
+      <img class="cta-truck" src="img/truck.svg" alt="">
+      <h2 class="ru">Empieza a reciclar hoy.</h2>
+      <p class="ru">Crea tu cuenta y recibe 50 EcoPuntos de bienvenida.</p>
+      <div class="row ru" style="justify-content:center;flex-wrap:wrap"><button class="btn big light" data-go="#/registro">Crear cuenta</button><button class="btn big ghost" data-go="#/login">Iniciar sesión</button></div>
+    </section>
+
+    <footer class="lfoot">
+      <div class="brand"><div class="brand-logo">${I.logo(20)}</div><div><b>ReCiclo Trujillo</b><small>Conectamos residuos con oportunidades de valorización</small></div></div>
+      <p>Prototipo académico · Taller de Creatividad, Emprendimiento e Innovación · UPAO 2026. Aguirre Anampa, Romero Asmat y Rujel Alvarez. Datos ilustrativos; cifras de contexto: MINAM y MPT (2023), Andina (2024).</p>
+    </footer>
+  </div>`;
+  bind();
+  document.querySelectorAll('[data-scroll]').forEach(b => b.onclick = () => document.getElementById(b.dataset.scroll).scrollIntoView({ behavior: 'smooth' }));
+  document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => login(b.dataset.demo, PASSWORD));
+  const fmt = el => { el.textContent = num(+el.dataset.to, +el.dataset.dec) + (el.dataset.suf || ''); };
+  if (!motion()) { document.querySelectorAll('.count').forEach(fmt); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from('.lnav', { y: -40, opacity: 0, duration: .6, ease: 'power2.out' });
+  gsap.from('.hx', { y: 36, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', delay: .1 });
+  gsap.from('.lhero-art img', { scale: .85, opacity: 0, duration: 1.2, ease: 'back.out(1.4)', delay: .2 });
+  gsap.from('.fchip', { scale: 0, opacity: 0, duration: .6, stagger: .15, ease: 'back.out(2)', delay: .8 });
+  gsap.to('.fchip', { y: -10, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .4 });
+  gsap.to('.lhero-art', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.lhero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.city', { yPercent: 25, ease: 'none', scrollTrigger: { trigger: '.lhero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.set('.ru', { y: 40, opacity: 0 });
+  ScrollTrigger.batch('.ru', { start: 'top 88%', onEnter: els => gsap.to(els, { y: 0, opacity: 1, duration: .8, stagger: .12, ease: 'power3.out' }) });
+  document.querySelectorAll('.count').forEach(el => {
+    const o = { v: 0 };
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(o, { v: +el.dataset.to, duration: 1.8, ease: 'power2.out', onUpdate: () => { el.textContent = num(o.v, +el.dataset.dec) + (el.dataset.suf || ''); } }) });
+  });
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.how', start: 'top top', end: '+=1400', scrub: 1, pin: true } });
+    tl.from('.how-line i', { scaleX: 0, transformOrigin: 'left', ease: 'none', duration: 3 }, 0);
+    document.querySelectorAll('.step').forEach((st, i) => tl.from(st, { y: 60, opacity: 0, scale: .9, duration: .8 }, i * 1));
+  });
+  mm.add('(max-width: 899px)', () => {
+    gsap.from('.step', { y: 40, opacity: 0, stagger: .15, duration: .7, scrollTrigger: { trigger: '.how-steps', start: 'top 85%' } });
+  });
+  const path = document.querySelector('.trace-path');
+  const len = path.getTotalLength();
+  gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+  const tt = gsap.timeline({ scrollTrigger: { trigger: '.trace', start: 'top 80%', end: 'top 30%', scrub: 1 } });
+  tt.to(path, { strokeDashoffset: 0, ease: 'none', duration: 5 }, 0);
+  document.querySelectorAll('.tnode').forEach((n, i) => tt.from(n, { scale: .4, opacity: 0, duration: .6 }, i * 1.1));
+  gsap.fromTo('.cta-truck', { xPercent: -120 }, { xPercent: 520, ease: 'none', scrollTrigger: { trigger: '.lcta', start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
 function renderLogin(err = '') {
   $('#app').innerHTML = `
   <div class="login">
     <section class="login-hero">
-      <div class="brand"><div class="brand-logo">${I.logo(24)}</div><div><b>ReCiclo Trujillo</b><small>Conectamos residuos con oportunidades de valorización</small></div></div>
+      <button class="brand" data-go="#/" title="Volver al inicio"><div class="brand-logo">${I.logo(24)}</div><div style="text-align:left"><b>ReCiclo Trujillo</b><small>← Volver al inicio</small></div></button>
       <div>
         <h1>Recicla fácil, con recojo programado y trazabilidad de principio a fin.</h1>
         <p>Plataforma que conecta hogares y comercios con recicladores formalizados, centros de acopio y la municipalidad de Trujillo.</p>
       </div>
+      <img class="login-art" src="img/hero.svg" alt="">
       <div class="hero-stats">
         <div><b>342 t</b><span>residuos al día en Trujillo</span></div>
         <div><b>29,7 %</b><span>inorgánicos aprovechables</span></div>
@@ -194,6 +350,7 @@ function renderLogin(err = '') {
       </form>
     </section>
   </div>`;
+  bind();
   $('#loginForm').onsubmit = e => {
     e.preventDefault();
     login($('#email').value.trim().toLowerCase(), $('#pass').value);
@@ -212,11 +369,12 @@ function renderRegister(err = '', v = {}) {
   $('#app').innerHTML = `
   <div class="login">
     <section class="login-hero">
-      <div class="brand"><div class="brand-logo">${I.logo(24)}</div><div><b>ReCiclo Trujillo</b><small>Conectamos residuos con oportunidades de valorización</small></div></div>
+      <button class="brand" data-go="#/" title="Volver al inicio"><div class="brand-logo">${I.logo(24)}</div><div style="text-align:left"><b>ReCiclo Trujillo</b><small>← Volver al inicio</small></div></button>
       <div>
         <h1>Crea tu cuenta y empieza a reciclar con recojo a tu puerta.</h1>
         <p>Registra tus residuos, coordina el recojo con un reciclador formalizado y sigue lo que pasa con tu material.</p>
       </div>
+      <img class="login-art" src="img/hero.svg" alt="">
       <div class="hero-stats">
         <div><b>+50</b><span>EcoPuntos de bienvenida</span></div>
         <div><b>3 pasos</b><span>registrar, solicitar, confirmar</span></div>
@@ -245,6 +403,7 @@ function renderRegister(err = '', v = {}) {
       </form>
     </section>
   </div>`;
+  bind();
   $('#regForm').onsubmit = e => {
     e.preventDefault();
     const f = { name: $('#rName').value.trim(), email: $('#rEmail').value.trim().toLowerCase(), kind: $('#rKind').value, dist: $('#rDist').value, addr: $('#rAddr').value.trim() };
@@ -276,7 +435,7 @@ function login(email, pass) {
 }
 function logout() {
   setSession(null);
-  go('#/login');
+  go('#/');
 }
 function switchTo(role) {
   const u = USERS.find(x => x.role === role);

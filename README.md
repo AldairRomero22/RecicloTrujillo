@@ -1,6 +1,6 @@
 # ReCiclo Trujillo
 
-Prototipo navegable de la plataforma ReCiclo Trujillo: app para ciudadanos y recicladores, y paneles web para el centro de acopio y la municipalidad.
+Prototipo navegable de la plataforma ReCiclo Trujillo: página de presentación, registro de cuentas, app para ciudadanos y recicladores, y paneles web para el centro de acopio y la municipalidad. Animaciones con GSAP y ScrollTrigger.
 
 Proyecto del curso Taller de Creatividad, Emprendimiento e Innovación (UPAO, 2026). Los datos son ilustrativos.
 

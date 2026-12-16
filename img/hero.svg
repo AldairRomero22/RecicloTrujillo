@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 520">
+<style>.float{animation:fl 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.f2{animation-duration:6s;animation-delay:-2s}.f3{animation-duration:4.5s;animation-delay:-1s}.f4{animation-duration:7s;animation-delay:-3s}.spin path{animation:sp 14s linear infinite;transform-origin:0 0}@keyframes fl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(3deg)}}@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.float,.spin path{animation:none}}</style><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddf3e4"/><stop offset="1" stop-color="#b9dcc4"/></linearGradient>
+<linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f5f6fa"/></linearGradient>
+<linearGradient id="pet" x1="0" x2="1"><stop offset="0" stop-color="#9fd0f0"/><stop offset=".5" stop-color="#e6f5fd"/><stop offset="1" stop-color="#7fb7dc"/></linearGradient>
+<filter id="sh" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1f4d31" flood-opacity=".22"/></filter>
+</defs>
+<circle cx="290" cy="270" r="230" fill="url(#bg)"/>
+<circle cx="470" cy="90" r="34" fill="#f2c46b" opacity=".9"/>
+<g id="phone" filter="url(#sh)">
+<rect x="185" y="60" width="210" height="420" rx="34" fill="#16201a"/>
+<rect x="195" y="70" width="190" height="400" rx="26" fill="url(#ph)"/>
+<rect x="255" y="80" width="70" height="10" rx="5" fill="#16201a"/>
+<rect x="210" y="104" width="160" height="96" rx="16" fill="#2d6a45"/>
+<text x="222" y="128" font-family="Inter,Arial" font-size="11" fill="#d9efe1">TU IMPACTO</text>
+<text x="222" y="156" font-family="Inter,Arial" font-weight="800" font-size="24" fill="#fff">12,4 kg</text>
+<rect x="222" y="170" width="136" height="8" rx="4" fill="#3e7c56"/>
+<rect x="222" y="170" width="92" height="8" rx="4" fill="#f2c46b"/>
+<rect x="210" y="212" width="160" height="62" rx="14" fill="#fff" stroke="#e6e8ef"/>
+<circle cx="234" cy="243" r="14" fill="#ddf3e4"/>
+<text x="234" y="247" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="10" fill="#1f4d31">MR</text>
+<rect x="256" y="232" width="80" height="8" rx="4" fill="#16201a"/>
+<rect x="256" y="247" width="60" height="7" rx="3.5" fill="#9aa3ad"/>
+<rect x="340" y="236" width="22" height="14" rx="7" fill="#ddf3e4"/>
+<rect x="210" y="286" width="76" height="74" rx="14" fill="#fff" stroke="#e6e8ef"/>
+<rect x="294" y="286" width="76" height="74" rx="14" fill="#fff" stroke="#e6e8ef"/>
+<circle cx="232" cy="308" r="12" fill="#2d6a45"/>
+<circle cx="316" cy="308" r="12" fill="#2d6a45"/>
+<rect x="222" y="330" width="52" height="7" rx="3.5" fill="#16201a"/>
+<rect x="306" y="330" width="52" height="7" rx="3.5" fill="#16201a"/>
+<rect x="222" y="342" width="36" height="6" rx="3" fill="#9aa3ad"/>
+<rect x="306" y="342" width="36" height="6" rx="3" fill="#9aa3ad"/>
+<rect x="210" y="372" width="160" height="38" rx="12" fill="#1f4d31"/>
+<text x="290" y="396" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="13" fill="#fff">Solicitar recojo</text>
+<rect x="195" y="430" width="190" height="40" rx="0" fill="#fff"/>
+<circle cx="232" cy="450" r="6" fill="#2d6a45"/><circle cx="270" cy="450" r="6" fill="#c5cad3"/><circle cx="308" cy="450" r="6" fill="#c5cad3"/><circle cx="346" cy="450" r="6" fill="#c5cad3"/>
+</g>
+<g class="float f1" filter="url(#sh)">
+<rect x="70" y="150" width="34" height="18" rx="5" fill="#2c7be5"/>
+<path d="M74 168h26v14c0 6 12 12 12 28v86c0 8-6 12-14 12H76c-8 0-14-4-14-12v-86c0-16 12-22 12-28z" fill="url(#pet)" stroke="#cfe6f5" stroke-width="2"/>
+<rect x="66" y="232" width="42" height="30" rx="3" fill="#fff" opacity=".9"/>
+<path d="M78 247l6-6 6 6M84 241v12" stroke="#2d6a45" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</g>
+<g class="float f2" filter="url(#sh)">
+<path d="M410 300l90-20 18 80-90 20z" fill="#c8955c"/>
+<path d="M410 300l90-20 4 18-90 20z" fill="#b07b42"/>
+<path d="M446 292l14-3 12 56-14 3z" fill="#e2b984" opacity=".7"/>
+</g>
+<g class="float f3" filter="url(#sh)">
+<rect x="430" y="168" width="46" height="70" rx="8" fill="#b8c0c8"/>
+<rect x="430" y="168" width="46" height="12" rx="6" fill="#8d97a1"/>
+<rect x="430" y="226" width="46" height="12" rx="6" fill="#8d97a1"/>
+<rect x="438" y="190" width="30" height="28" rx="4" fill="#e7ebef"/>
+<text x="453" y="209" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="11" fill="#5b6670">Al</text>
+</g>
+<g class="float f4" filter="url(#sh)">
+<path d="M90 360c40-50 110-40 120 10-50 20-100 20-120-10z" fill="#3e7c56"/>
+<path d="M95 362c40-10 80-8 112 6" stroke="#ddf3e4" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g>
+<g class="spin" transform="translate(470 420)">
+<circle r="40" fill="#fff" filter="url(#sh)"/>
+<path d="M-14 12h-8a6 6 0 0 1-5-9l9-16M2 12h20a6 6 0 0 0 5-9l-4-7M-2 18l-6-6 6-6M-7-4l-3-12-12 3M6-20l3-5a6 6 0 0 1 10 0l10 17M18-6l12 3 3-12" stroke="#2d6a45" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
